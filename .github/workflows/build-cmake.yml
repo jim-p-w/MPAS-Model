@@ -60,6 +60,10 @@ jobs:
           submodules: 'true'
           persist-credentials: false
 
+      # cmake tries to check out the mpas data repo with git; this fails when running in a docker image
+      - name: Mark directories as safe for Git
+        run: git config --global --add safe.directory '*'
+
       - name: configure cmake (double precision, use-pio false)
         id: cmake
         uses: ./.github/actions/build-cmake
@@ -67,4 +71,5 @@ jobs:
           use-pio: false
           precision: single
           log-file: cmake.log
+
 
