@@ -1,0 +1,83 @@
+name: 'Build MPAS with cmake'
+description: 'Build MPAS-Atmosphere with specified compiler configuration, via cmake'
+
+inputs:
+  compiler:
+    description: 'Compiler family (gcc, nvhpc, oneapi, etc.)'
+    required: true
+  use-pio:
+    description: 'Use PIO library (true/false)'
+    required: false
+    default: 'false'
+  openacc:
+    description: 'Enable OpenACC (true/false)'
+    required: false
+    default: 'false'
+  precision:
+    description: 'Floating-point precision (single or double)'
+    required: false
+    default: 'single'
+  build-timeout:
+    description: 'Build timeout in minutes'
+    required: false
+    default: '30'
+  use-target-arch:
+    description: 'NVHPC only: add NVHPC_TARGET_ARCH from ci-config.env to the build flags (true/false). Use false for performance runs.'
+    required: false
+    default: 'true'
+  log-file:
+    description: 'Write the build output to this file as well as the job log (empty = no file)'
+    required: false
+    default: ''
+
+#outputs:
+  #executable:
+    #description: 'Path to built executable (atmosphere_model or init_atmosphere_model)'
+    #value: ${{ steps.build.outputs.executable }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: get cmake 
+      id: build
+      shell: bash
+      run: |
+        # Source container environment if available
+        # This sets NETCDF, PNETCDF, PIO, and other library paths
+        if [ -f /container/config_env.sh ]; then
+          echo "Sourcing container environment from /container/config_env.sh"
+          source /container/config_env.sh
+        fi
+
+        # we need cmake, who knows what VM's have it?
+        if ! command -v cmake &>/dev/null; then
+          echo "cmake not found, installing..."
+          if command -v zypper &>/dev/null; then
+            zypper install -y --no-recommends cmake
+          elif command -v dnf &>/dev/null; then
+            dnf install -y cmake
+          elif command -v apt-get &>/dev/null; then
+            apt-get update && apt-get install -y cmake
+          fi
+        fi
+
+        #    - name: configure cmake 
+        #      shell: bash
+        #      run: |
+        double_val="OFF"
+        if [[ "${{ inputs.precision }}" = "double" ]]; then
+          double_val="ON"
+        fi
+        cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DMPAS_DOUBLE_PRECISION=${double_val} -B build |& tee cmake.log
+
+
+        #    - name: Verify executable
+        #shell: bash
+        #run: |
+        #EXE="${{ steps.build.outputs.executable }}"
+        #if [ ! -f "${EXE}" ]; then
+        #echo "::error::${EXE} not found"
+        #exit 1
+        #fi
+        #ls -la "${EXE}"
+        #file "${EXE}"
