@@ -2,31 +2,16 @@ name: 'Build MPAS with cmake'
 description: 'Build MPAS-Atmosphere with specified compiler configuration, via cmake'
 
 inputs:
-  compiler:
-    description: 'Compiler family (gcc, nvhpc, oneapi, etc.)'
-    required: true
   use-pio:
     description: 'Use PIO library (true/false)'
-    required: false
-    default: 'false'
-  openacc:
-    description: 'Enable OpenACC (true/false)'
     required: false
     default: 'false'
   precision:
     description: 'Floating-point precision (single or double)'
     required: false
     default: 'single'
-  build-timeout:
-    description: 'Build timeout in minutes'
-    required: false
-    default: '30'
-  use-target-arch:
-    description: 'NVHPC only: add NVHPC_TARGET_ARCH from ci-config.env to the build flags (true/false). Use false for performance runs.'
-    required: false
-    default: 'true'
   log-file:
-    description: 'Write the build output to this file as well as the job log (empty = no file)'
+    description: 'Write the cmake config output to this file as well as the job log (empty = no file)'
     required: false
     default: ''
 
@@ -68,7 +53,17 @@ runs:
         if [[ "${{ inputs.precision }}" = "double" ]]; then
           double_val="ON"
         fi
-        cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DMPAS_DOUBLE_PRECISION=${double_val} -B build |& tee cmake.log
+
+        logfile="/dev/null"
+        if [[ "${{ inputs.log-file }}" != "" ]]; then
+          logfile="${{ inputs.log-file }}"
+        fi
+
+        use_pio="OFF"
+        if [[ "${{ inputs.use-pio }}" = true ]]; then
+          use_pio="ON"
+        fi
+        cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DMPAS_DOUBLE_PRECISION=${double_val} -DMPAS_USE_PIO=${use_pio} -B build |& tee ${logfile}
 
 
         #    - name: Verify executable

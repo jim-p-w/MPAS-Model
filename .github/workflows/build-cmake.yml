@@ -64,8 +64,7 @@ jobs:
         id: cmake
         uses: ./.github/actions/build-cmake
         with:
-          compiler: gcc
           use-pio: false
           precision: single
-          log-file: build-atmosphere.log
+          log-file: cmake.log
 
