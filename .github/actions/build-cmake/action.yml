@@ -46,13 +46,11 @@ runs:
           fi
         fi
 
-    - name: configure cmake 
-      id: configure
-      shell: bash
-      run: |
         #    - name: configure cmake 
-        #      shell: bash
-        #      run: |
+        #id: configure
+        #shell: bash
+        #run: |
+
         double_val="OFF"
         if [[ "${{ inputs.precision }}" = "double" ]]; then
           double_val="ON"
@@ -71,10 +69,11 @@ runs:
         cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DMPAS_DOUBLE_PRECISION=${double_val} -DMPAS_USE_PIO=${use_pio} -B build |& tee ${logfile}
 
 
-    - name: build with cmake 
-      id: build
-      shell: bash
-      run: |
+        #- name: build with cmake 
+        #id: build
+        #shell: bash
+        #run: |
+
         echo "cmake --build build"
         cmake --build build
 
