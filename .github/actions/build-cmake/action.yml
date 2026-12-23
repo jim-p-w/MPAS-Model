@@ -24,7 +24,7 @@ runs:
   using: 'composite'
   steps:
     - name: get cmake 
-      id: build
+      id: get_cmake
       shell: bash
       run: |
         # Source container environment if available
@@ -46,6 +46,10 @@ runs:
           fi
         fi
 
+    - name: configure cmake 
+      id: configure
+      shell: bash
+      run: |
         #    - name: configure cmake 
         #      shell: bash
         #      run: |
@@ -63,10 +67,18 @@ runs:
         if [[ "${{ inputs.use-pio }}" = true ]]; then
           use_pio="ON"
         fi
+        echo "cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DMPAS_DOUBLE_PRECISION=${double_val} -DMPAS_USE_PIO=${use_pio} -B build |& tee ${logfile}"
         cmake -DCMAKE_VERBOSE_MAKEFILE=ON -DMPAS_DOUBLE_PRECISION=${double_val} -DMPAS_USE_PIO=${use_pio} -B build |& tee ${logfile}
 
 
-        #    - name: Verify executable
+    - name: build with cmake 
+      id: build
+      shell: bash
+      run: |
+        echo "cmake --build build"
+        cmake --build build
+
+#    - name: Verify executable
         #shell: bash
         #run: |
         #EXE="${{ steps.build.outputs.executable }}"
