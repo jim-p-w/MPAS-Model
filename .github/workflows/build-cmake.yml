@@ -37,10 +37,11 @@ jobs:
       - name: Mark directories as safe for Git
         run: git config --global --add safe.directory '*'
 
-      - name: configure cmake (double precision, use-pio false)
+      - name: Configure cmake (double precision, use-pio false)
         id: cmake
         uses: ./.github/actions/build-cmake
         with:
+          configure: true
           use-pio: false
           precision: single
           log-file: cmake.log

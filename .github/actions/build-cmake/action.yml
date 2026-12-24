@@ -2,6 +2,9 @@ name: 'Build MPAS with cmake'
 description: 'Build MPAS-Atmosphere with specified compiler configuration, via cmake'
 
 inputs:
+  configure:
+    description: 'Run configure if true, run build if false'
+    required: true
   use-pio:
     description: 'Use PIO library (true/false)'
     required: false
@@ -26,6 +29,7 @@ runs:
     - name: get cmake 
       id: get_cmake
       shell: bash
+      if: inputs.configure == true
       run: |
         # Source container environment if available
         # This sets NETCDF, PNETCDF, PIO, and other library paths
@@ -46,10 +50,17 @@ runs:
           fi
         fi
 
-        #    - name: configure cmake 
-        #id: configure
-        #shell: bash
-        #run: |
+    - name: configure cmake ( ${{ inputs.configure }}
+      id: configure
+      shell: bash
+      run: |
+        echo "configuring cmake"
+        # Source container environment if available
+        # This sets NETCDF, PNETCDF, PIO, and other library paths
+        if [ -f /container/config_env.sh ]; then
+          echo "Sourcing container environment from /container/config_env.sh"
+          source /container/config_env.sh
+        fi
 
         double_val="OFF"
         if [[ "${{ inputs.precision }}" = "double" ]]; then
@@ -74,6 +85,11 @@ runs:
         #shell: bash
         #run: |
 
+    - name: build cmake 
+      id: build_cmake
+      shell: bash
+      if: inputs.configure == false
+      run: |
         echo "cmake --build build"
         cmake --build build
 

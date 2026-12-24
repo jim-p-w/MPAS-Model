@@ -6,9 +6,7 @@ name: "BUILD: GNU + MPICH (CPU)"
 on:
   workflow_dispatch:
   push:
-    branches:
-      - 'master'
-      - 'feature/**'
+    branches: [master]
   pull_request:
     branches: [develop]
 
