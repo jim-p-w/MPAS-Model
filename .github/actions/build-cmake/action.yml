@@ -29,7 +29,6 @@ runs:
     - name: get cmake 
       id: get_cmake
       shell: bash
-      if: inputs.configure == true
       run: |
         # Source container environment if available
         # This sets NETCDF, PNETCDF, PIO, and other library paths
@@ -53,8 +52,9 @@ runs:
     - name: configure cmake ( ${{ inputs.configure }}
       id: configure
       shell: bash
+      if: ${{ inputs.configure }} == true
       run: |
-        echo "configuring cmake"
+        echo "configuring cmake ${{ inputs.configure }}"
         # Source container environment if available
         # This sets NETCDF, PNETCDF, PIO, and other library paths
         if [ -f /container/config_env.sh ]; then
@@ -88,9 +88,9 @@ runs:
     - name: build cmake 
       id: build_cmake
       shell: bash
-      if: inputs.configure == false
+      if: ${{ inputs.configure }} == false
       run: |
-        echo "cmake --build build"
+        echo "cmake --build build ${{ inputs.configure }}"
         cmake --build build
 
 #    - name: Verify executable
