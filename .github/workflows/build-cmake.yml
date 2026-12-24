@@ -46,11 +46,11 @@ jobs:
           precision: single
           log-file: cmake.log
 
-      - name: Build cmake (double precision, use-pio false)
-        id: cmake_build
-        uses: ./.github/actions/build-cmake
-        with:
-          configure: false
-          use-pio: false
-          precision: single
-          log-file: cmake.log
+            #- name: Build cmake (double precision, use-pio false)
+            #id: cmake_build
+            #uses: ./.github/actions/build-cmake
+            #with:
+            #configure: false
+            #use-pio: false
+            #precision: single
+            #log-file: cmake.log

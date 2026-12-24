@@ -52,7 +52,7 @@ runs:
     - name: configure cmake ( ${{ inputs.configure }} )
       id: configure
       shell: bash
-      if: inputs.configure == 'true'
+        #if: inputs.configure == 'true'
       run: |
         echo "configuring cmake ${{ inputs.configure }}"
         # Source container environment if available
@@ -85,11 +85,11 @@ runs:
         #shell: bash
         #run: |
 
-    - name: build cmake 
-      id: build_cmake
-      shell: bash
-      if: inputs.configure != 'true'
-      run: |
+        #- name: build cmake 
+        #id: build_cmake
+        #shell: bash
+        #if: inputs.configure != 'true'
+        #run: |
         echo "cmake --build build ${{ inputs.configure }}"
         cmake --build build |& tee ${logfile}
 
